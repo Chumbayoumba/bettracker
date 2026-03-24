@@ -1,0 +1,42 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  name         String
+  passwordHash String
+  createdAt    DateTime @default(now())
+  bets         Bet[]
+}
+
+model Bet {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  sport       String
+  matchId     String?
+  homeTeam    String
+  awayTeam    String
+  competition String
+  matchDate   DateTime
+  betType     String
+  betDetail   String?
+  odds        Float
+  stake       Float
+  status      String   @default("pending")
+  payout      Float?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([userId])
+  @@index([status])
+  @@index([sport])
+  @@index([matchDate])
+}
